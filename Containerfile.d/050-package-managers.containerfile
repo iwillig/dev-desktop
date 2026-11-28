@@ -15,6 +15,13 @@ RUN mkdir -p /var/home/linuxbrew && \
 RUN mkdir -p /var/roothome && \
     eval "$(/var/home/linuxbrew/.linuxbrew/bin/brew shellenv)" && \
     brew install anomalyco/tap/opencode && \
+    brew install ca-certificates openssl@4 && \
+    brew postinstall ca-certificates && \
+    test -s /var/home/linuxbrew/.linuxbrew/opt/ca-certificates/share/ca-certificates/cacert.pem && \
+    test -s /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem && \
+    mkdir -p /var/home/linuxbrew/.linuxbrew/etc/openssl@4 && \
+    ln -sfn /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem \
+      /var/home/linuxbrew/.linuxbrew/etc/openssl@4/cert.pem && \
     ostree container commit
 
 # SDKMAN! — installed to /var/sdkman (mutable, persists across bootc updates)

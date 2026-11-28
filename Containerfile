@@ -130,6 +130,13 @@ RUN mkdir -p /var/home/linuxbrew && \
 RUN mkdir -p /var/roothome && \
     eval "$(/var/home/linuxbrew/.linuxbrew/bin/brew shellenv)" && \
     brew install anomalyco/tap/opencode && \
+    brew install ca-certificates openssl@4 && \
+    brew postinstall ca-certificates && \
+    test -s /var/home/linuxbrew/.linuxbrew/opt/ca-certificates/share/ca-certificates/cacert.pem && \
+    test -s /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem && \
+    mkdir -p /var/home/linuxbrew/.linuxbrew/etc/openssl@4 && \
+    ln -sfn /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem \
+      /var/home/linuxbrew/.linuxbrew/etc/openssl@4/cert.pem && \
     ostree container commit
 
 # SDKMAN! — installed to /var/sdkman (mutable, persists across bootc updates)
@@ -390,7 +397,8 @@ RUN dnf5 install -y cmake gcc-c++ ninja-build vulkan-headers vulkan-loader-devel
     mkdir -p /tmp/llama-src /usr/lib/llama.cpp && \
     tar -xzf /tmp/llama.cpp.tar.gz --strip-components=1 -C /tmp/llama-src && \
     cmake -S /tmp/llama-src -B /tmp/llama-src/build -G Ninja \
-      -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=ON && \
+      -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=ON \
+      -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON -DCMAKE_INSTALL_RPATH='$ORIGIN' && \
     cmake --build /tmp/llama-src/build --target llama-cli llama-server llama-bench --parallel 8 && \
     cp -a /tmp/llama-src/build/bin/. /usr/lib/llama.cpp/ && \
     test -f /usr/lib/llama.cpp/libggml-vulkan.so && \

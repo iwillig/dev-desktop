@@ -7,7 +7,8 @@ RUN dnf5 install -y cmake gcc-c++ ninja-build vulkan-headers vulkan-loader-devel
     mkdir -p /tmp/llama-src /usr/lib/llama.cpp && \
     tar -xzf /tmp/llama.cpp.tar.gz --strip-components=1 -C /tmp/llama-src && \
     cmake -S /tmp/llama-src -B /tmp/llama-src/build -G Ninja \
-      -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=ON && \
+      -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=ON \
+      -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON -DCMAKE_INSTALL_RPATH='$ORIGIN' && \
     cmake --build /tmp/llama-src/build --target llama-cli llama-server llama-bench --parallel 8 && \
     cp -a /tmp/llama-src/build/bin/. /usr/lib/llama.cpp/ && \
     test -f /usr/lib/llama.cpp/libggml-vulkan.so && \

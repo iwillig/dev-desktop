@@ -27,6 +27,18 @@ Describe 'Homebrew'
   End
 End
 
+Describe 'Homebrew TLS trust'
+  It 'provides the Homebrew ca-certificates bundle'
+    When run sh -c 'test -s /home/linuxbrew/.linuxbrew/opt/ca-certificates/share/ca-certificates/cacert.pem'
+    The status should be success
+  End
+
+  It 'points Homebrew OpenSSL to Fedora trust without global library overrides'
+    When run sh -c 'test -L /home/linuxbrew/.linuxbrew/etc/openssl@4/cert.pem && test -s /home/linuxbrew/.linuxbrew/etc/openssl@4/cert.pem && readlink /home/linuxbrew/.linuxbrew/etc/openssl@4/cert.pem | grep -Fxq /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem'
+    The status should be success
+  End
+End
+
 Describe 'SDKMAN'
   It 'is installed to /var/sdkman'
     When run sh -c '[ -d /var/sdkman ]'

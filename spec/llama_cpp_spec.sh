@@ -20,7 +20,7 @@ Describe 'llama.cpp — local LLM inference'
     End
 
     It 'has Vulkan build headers and shader compiler'
-      When run command sh -c 'test -f /usr/include/vulkan/vulkan.h && test -f /usr/include/spirv/unified1/spirv.hpp && command -v glslc'
+      When run command sh -c 'test -f /usr/include/vulkan/vulkan.h && test -f /usr/include/spirv/unified1/spirv.hpp && command -v glslc >/dev/null'
       The status should be success
     End
   End
@@ -31,7 +31,7 @@ Describe 'llama.cpp — local LLM inference'
       The status should be success
     End
 
-    It 'reports its version'
+    It 'reports its version with all shared libraries available'
       When run command sh -c 'llama-cli --version 2>&1'
       The status should be success
       The output should be present
