@@ -338,10 +338,8 @@ RUN systemctl enable install-1password.service && \
 # sway-config-fedora must be requested explicitly — plain `dnf install sway`
 # defaults to sway-config-upstream, whose vanilla config wires up foot/wmenu
 # and a built-in bar instead of the waybar/wofi/mako below.
-# kanshi auto-switches output profiles on hotplug (e.g. disabling eDP-1 when the
-# ViewSonic XG3220 external monitor is connected) — see /etc/kanshi/config.
-# gnome-monitor-config is the equivalent manual CLI for the GNOME/mutter
-# session, where kanshi's wlr-output-management protocol isn't available.
+# Desktop display outputs use compositor defaults; configure monitor layout
+# for this machine after checking connector names with swaymsg -t get_outputs.
 # blueman and network-manager-applet ship XDG autostart entries and launch
 # automatically via sway-xdg-autostart.target (no exec needed in sway config).
 # gammastep (GNOME Night Light equivalent) ships a systemd user service and is
@@ -356,13 +354,11 @@ RUN dnf5 install -y \
     waybar \
     wofi \
     mako \
-    kanshi \
     gnome-monitor-config \
     blueman \
     network-manager-applet \
     gammastep \
     && dnf5 clean all \
-    && systemctl --global enable kanshi.service \
     && systemctl --global enable gammastep.service \
     && ostree container commit
 # ── elementary GTK theme ──────────────────────────────────────────────────────

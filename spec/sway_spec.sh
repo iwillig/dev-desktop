@@ -98,6 +98,11 @@ Describe 'Sway — Wayland tiling WM'
       The status should be success
     End
 
+    It 'does not contain laptop-only display bindings'
+      When run command sh -c '! grep -q "kanshictl\|eDP-1" /etc/sway/config.d/01-local.conf'
+      The status should be success
+    End
+
     It 'binds ctrl+alt+w to toggle Whis'
       When run command sh -c 'grep -q "bindsym ctrl+alt+w exec whis-desktop --toggle" /etc/sway/config.d/01-local.conf'
       The status should be success

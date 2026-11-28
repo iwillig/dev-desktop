@@ -16,7 +16,6 @@
     "./modules/workspace.jsonc",
     "./modules/audio.jsonc",
     "./modules/connections.jsonc",
-    "./modules/battery.jsonc",
     "./modules/clock.jsonc",
     "./modules/tray-notif.jsonc"
   ],
@@ -32,7 +31,6 @@
   "modules-right": [
     "group/audio",
     "bluetooth",
-    "battery",
     "clock",
     "group/tray-group"
   ]
