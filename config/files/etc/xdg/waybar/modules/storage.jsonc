@@ -1,0 +1,12 @@
+{
+  "memory": {
+    "tooltip": false,
+    "interval": 15,
+    "format": "Mem {percentage}%",
+    "format-alt": "Mem {used} / {total}",
+    "states": {
+      "warning": 75,
+      "critical": 85
+    }
+  }
+}

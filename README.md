@@ -1,0 +1,40 @@
+# dev-desktop
+
+Fedora Atomic desktop image based on Bluefin DX, tailored to an AMD Ryzen 9 3900X and Radeon RX 580 (8 GB). Forked from the `dev-linux` image recipe; the original laptop image remains separate.
+
+## Build and test
+
+Edit `Containerfile.d/*.containerfile`, then run:
+
+```sh
+just assemble
+just lint
+just build
+just test-fast
+```
+
+The generated `Containerfile` must be committed alongside its fragments. A push to `main` runs CI, tests the resulting image, then publishes `ghcr.io/iwillig/dev-desktop:latest`. CI may take longer than the original image because llama.cpp is built from source.
+
+## llama.cpp (RX 580)
+
+`125-llama-cpp.containerfile` builds pinned llama.cpp with `GGML_VULKAN=ON` using Fedora's Vulkan SDK (`vulkan-headers`, `vulkan-loader-devel`, `spirv-headers-devel`, `glslc`). The build retains CPU support. The Vulkan runtime uses Mesa RADV, included in Bluefin. GPU availability can only be verified on a machine with a GPU; CI checks the Vulkan backend library and build dependencies but cannot exercise RX 580 inference.
+
+After switching to this image, verify on the desktop:
+
+```sh
+llama-cli --list-devices
+llama-cli -m /path/to/model.gguf -ngl 99 -c 8192 -p 'Hello' -n 64
+```
+
+The first command should show `AMD Radeon RX 580 Series`. For Qwen3.5-4B choose a GGUF quantization, not the Transformers safetensors weights. Increase context size only after verifying VRAM usage.
+
+## Deployment
+
+CI publishing does **not** change the running OS. After confirming the image and its package visibility, stage it manually:
+
+```sh
+sudo bootc switch ghcr.io/iwillig/dev-desktop:latest
+sudo reboot
+```
+
+If the new image fails, use `sudo bootc rollback && sudo reboot`. Do not reboot or switch the host before checking the published build.
