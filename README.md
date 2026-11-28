@@ -4,6 +4,23 @@ Fedora Atomic desktop image based on Bluefin DX, tailored to an AMD
 Ryzen 9 3900X and Radeon RX 580 (8 GB). Forked from the `dev-linux`
 image recipe; the original laptop image remains separate.
 
+## Hardware
+
+- **Motherboard:** ASUS TUF GAMING X570-PLUS (WI-FI), revision X.0x
+- **CPU:** AMD Ryzen 9 3900X (12 cores, 24 threads)
+- **RAM:** 64 GiB DDR4 (approximately 62.7 GiB usable by Linux); module speed and configuration not yet verified
+- **GPU:** AMD Radeon RX 580, 8 GiB VRAM
+
+At the time of measurement, GPU VRAM usage was approximately 1.67 GiB,
+leaving 6.33 GiB free. This is a snapshot of the running desktop, not a
+fixed idle baseline; usage varies with running applications. The `/var/home`
+filesystem had approximately 370 GiB free out of 464 GiB. Check current
+usage with:
+
+```sh
+just usage
+```
+
 ## Build and test
 
 Edit `Containerfile.d/*.containerfile`, then run:

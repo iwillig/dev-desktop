@@ -86,6 +86,14 @@ check-upstream:
 clean:
     podman rmi {{IMAGE}} 2>/dev/null || true
 
+# Show current GPU VRAM and home filesystem usage
+usage:
+    #!/usr/bin/env bash
+    for f in /sys/class/drm/card*/device/mem_info_vram_{total,used}; do
+        [ -r "$f" ] && printf '%s: %s bytes\n' "$f" "$(<"$f")"
+    done
+    df -h /var/home
+
 # ── Live system testing (Linux only) ─────────────────────────────────────────
 
 # Build and stage the local image as the next boot target.
