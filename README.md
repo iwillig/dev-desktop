@@ -58,6 +58,14 @@ not reboot or switch the host before checking the published build.
 
 ## Local Models (llmfit)
 
+### Qwen3.5-2B
+
 ```sh
- llama serve -hf unsloth/Qwen3.5-2B-GGUF:Q8_0
+llama serve -hf unsloth/Qwen3.5-2B-GGUF:Q8_0
+```
+
+### Qwen3.5-35b-a3b
+
+```sh
+llama serve -hf unsloth/Qwen3.5-35B-A3B-GGUF:Q4_K_M
 ```
