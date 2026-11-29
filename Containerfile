@@ -23,6 +23,7 @@ RUN rpm-ostree install \
     texlive-latex \
     texlive-latex-bin \
     texlive-collection-latexrecommended \
+    texlive-collection-xetex \
     fish \
     alacritty \
     firefox \
@@ -46,6 +47,12 @@ RUN rpm-ostree install \
     fossil \
     ShellCheck \
     && ostree container commit
+
+# /var is not part of the bootc image: keep the prebuilt format in the
+# immutable TeX tree so Pandoc can find it even with a fresh user home.
+RUN TEXMFSYSVAR=/usr/share/texlive/texmf-dist fmtutil-sys --byfmt xelatex && \
+    mktexlsr /usr/share/texlive/texmf-dist && \
+    ostree container commit
 
 # Kitty — Fedora package, installed with dnf5
 RUN dnf5 install -y kitty && dnf5 clean all && \

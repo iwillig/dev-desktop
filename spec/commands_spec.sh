@@ -180,6 +180,13 @@ Describe 'CLI utilities'
       The status should be success
       The output should be present
     End
+
+    It 'produces a XeLaTeX PDF with a fresh user home'
+      # The inner shell, not ShellSpec, expands these variables.
+      # shellcheck disable=SC2016
+      When run sh -c 'dir=$(mktemp -d) || exit 1; trap '\''rm -rf "$dir"'\'' EXIT; printf "Hello, PDF.\n" | HOME="$dir" TEXMFHOME="$dir/texmf" TEXMFVAR="$dir/texmf-var" TEXMFCONFIG="$dir/texmf-config" pandoc --pdf-engine=xelatex -V "mainfont=Cascadia Code" -o "$dir/test.pdf" && test -s "$dir/test.pdf"'
+      The status should be success
+    End
   End
 
   Describe 'stow'
