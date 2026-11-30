@@ -37,6 +37,24 @@ fragments. A push to `main` runs CI, tests the resulting image, then
 publishes `ghcr.io/iwillig/dev-desktop:latest`. CI may take longer
 than the original image because llama.cpp is built from source.
 
+## Node.js versions
+
+The image includes Fedora Node.js, npm, pnpm, Yarn, TypeScript and its
+language server. Fish provides the native `nvm.fish` version manager:
+
+```fish
+nvm install lts
+nvm use lts
+```
+
+To select a default in new fish shells, run `set -U nvm_default_version lts`.
+Upstream nvm is also available in login shells that read `/etc/profile`:
+`nvm install --lts`. These are **separate implementations**: fish stores
+versions under `~/.local/share/nvm` (or `$XDG_DATA_HOME/nvm`), while upstream
+nvm uses `~/.nvm`; versions and defaults are not shared. Global npm packages
+are specific to each installed Node version; the image-provided tools remain
+available on PATH where not shadowed.
+
 ## llama.cpp (RX 580)
 
 `125-llama-cpp.containerfile` builds pinned llama.cpp with

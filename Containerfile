@@ -173,6 +173,22 @@ RUN dnf5 install -y nodejs pnpm yarnpkg && \
     dnf5 clean all && \
     ostree container commit
 
+# nvm for POSIX-compatible shells, plus the independent native fish version
+# manager. Both install Node versions in the user's mutable home directory.
+ARG NVM_VERSION=v0.40.8
+ARG NVM_FISH_VERSION=3.0.0
+RUN mkdir -p /usr/lib/nvm /etc/fish/functions /etc/fish/completions /etc/fish/conf.d && \
+    curl -fsSL "https://github.com/nvm-sh/nvm/archive/refs/tags/${NVM_VERSION}.tar.gz" | \
+      tar -xz --strip-components=1 -C /usr/lib/nvm && \
+    curl -fsSL "https://github.com/jorgebucaran/nvm.fish/archive/refs/tags/${NVM_FISH_VERSION}.tar.gz" -o /tmp/nvm-fish.tar.gz && \
+    mkdir -p /tmp/nvm-fish && \
+    tar -xzf /tmp/nvm-fish.tar.gz --strip-components=1 -C /tmp/nvm-fish && \
+    cp -a /tmp/nvm-fish/functions/. /etc/fish/functions/ && \
+    cp -a /tmp/nvm-fish/completions/. /etc/fish/completions/ && \
+    cp -a /tmp/nvm-fish/conf.d/. /etc/fish/conf.d/ && \
+    rm -rf /tmp/nvm-fish /tmp/nvm-fish.tar.gz && \
+    ostree container commit
+
 # TypeScript toolchain — compiler + LSP server for Emacs/Neovim editor integration
 RUN npm install -g --prefix /usr --ignore-scripts \
     typescript \

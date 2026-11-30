@@ -56,6 +56,21 @@ Describe 'SDKMAN'
   End
 End
 
+Describe 'Node version managers'
+  It 'loads upstream nvm with a user-owned version directory'
+    # shellcheck disable=SC2016
+    When run bash -c 'export HOME=/tmp/nvm-spec-home; unset NVM_DIR; . /etc/profile.d/nvm.sh; test "$NVM_DIR" = "$HOME/.nvm" && nvm --version'
+    The status should be success
+    The output should include '0.40.8'
+  End
+
+  It 'provides the fish native nvm function'
+    When run fish -c 'functions -q nvm; and nvm --version'
+    The status should be success
+    The output should be present
+  End
+End
+
 Describe 'Nyxt'
   It 'has its AppImage directory at /usr/lib/nyxt'
     When run sh -c '[ -d /usr/lib/nyxt ]'
