@@ -40,6 +40,16 @@ fragments. A push to `main` runs CI, tests the resulting image, then
 publishes `ghcr.io/iwillig/dev-desktop:latest`. CI may take longer
 than the original image because llama.cpp is built from source.
 
+## Zoom
+
+The image includes Zoom's native Linux RPM, pinned by version and SHA-256 in
+`Containerfile.d/070-apps.containerfile`. Update both when upgrading Zoom;
+updates are delivered through rebuilt OS images, not Zoom's in-app updater.
+The image stores Zoom under `/usr/lib/zoom` and creates its expected
+`/opt/zoom` link at boot. An existing `/var/opt/zoom` will not be replaced
+and must be moved aside manually if it conflicts. Verify the desktop client,
+meeting links, microphone, camera and screen sharing after deployment.
+
 ## Node.js versions
 
 The image includes Fedora Node.js 24, npm, Yarn, TypeScript and its
