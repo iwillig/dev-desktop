@@ -1,0 +1,14 @@
+[Unit]
+Description=Start Herdr Core for this user
+Documentation=https://github.com/herdrdev/herdr-core
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/herdr-core server start
+RemainAfterExit=yes
+# The starter exits after spawning the core. Leave its long-lived processes
+# alone when the startup unit is stopped; manage them with hc instead.
+KillMode=process
+
+[Install]
+WantedBy=default.target

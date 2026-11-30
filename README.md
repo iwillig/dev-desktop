@@ -40,6 +40,39 @@ fragments. A push to `main` runs CI, tests the resulting image, then
 publishes `ghcr.io/iwillig/dev-desktop:latest`. CI may take longer
 than the original image because llama.cpp is built from source.
 
+## Herdr Core
+
+The image includes the native `herdr-core` runtime, `hc` CLI and Herdr desktop
+app, pinned in `Containerfile.d/035-herdr-core.containerfile`. Launch Herdr
+from the app menu or with `herdr-app`. Update each version and SHA-256 together
+and rebuild the image; image-owned binaries cannot update themselves in place.
+
+Herdr's release app enables usage telemetry by default; it can be disabled in
+its settings. See [Herdr's privacy policy](https://herdr.dev/privacy/).
+
+To start the core for your own account at login and boot, after deploying the
+image run these commands as that user:
+
+```sh
+systemctl --user enable --now herdr-core-start.service
+sudo loginctl enable-linger "$USER"
+hc server status
+```
+
+Lingering starts your user manager at boot and keeps it running after logout.
+The unit is an opt-in one-shot starter, not a process supervisor: it does not
+monitor crashes, and its active status alone does not prove the core is running.
+Use `hc server status` to check; normal hc commands can start a stopped core.
+Stopping the unit does not stop Herdr. A reboot ends running programs; Herdr's
+optional kept-terminal recovery starts a new shell, not the original task.
+
+Herdr can execute commands and access files as your user. Its local socket is
+not a network service; remote connections use SSH with the remote account's
+privileges. This image does not enable SSH or change firewall rules for Herdr.
+Only grant SSH access to trusted clients and review
+[upstream security guidance](https://github.com/herdrdev/herdr-core/blob/master/docs/security.md)
+before connecting machines. Terminal history can contain secrets.
+
 ## Zoom
 
 The image includes Zoom's native Linux RPM, pinned by version and SHA-256 in
