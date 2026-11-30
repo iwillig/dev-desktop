@@ -8,10 +8,10 @@ Describe 'Java'
 End
 
 Describe 'Node.js'
-  It 'is v22.x'
+  It 'is v24.x'
     When run command node --version
     The status should be success
-    The output should match pattern 'v22*'
+    The output should match pattern 'v24.*'
   End
 End
 

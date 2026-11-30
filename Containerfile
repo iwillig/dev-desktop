@@ -75,10 +75,11 @@ RUN curl -fsSL \
     ostree container commit
 
 # lazygit: git TUI, not in Fedora repos
-RUN LAZYGIT_VERSION=$(curl -sL "https://api.github.com/repos/jesseduffield/lazygit/releases/latest" | \
-      jq -r '.tag_name') && \
-    curl -fsSL "https://github.com/jesseduffield/lazygit/releases/download/${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION#v}_Linux_x86_64.tar.gz" \
-    | tar -xz -C /usr/bin lazygit && \
+ARG LAZYGIT_VERSION=0.66.3
+RUN curl -fsSL "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_linux_x86_64.tar.gz" \
+      -o /tmp/lazygit.tar.gz && \
+    tar -xzf /tmp/lazygit.tar.gz -C /usr/bin lazygit && \
+    rm /tmp/lazygit.tar.gz && \
     ostree container commit
 
 # fastfetch: tarball is fastfetch-linux-amd64/{usr/bin,usr/share,...}; strip the top dir
@@ -96,7 +97,7 @@ RUN curl -fsSL \
 # whis CLI (https://whis.ink/cli): voice-to-text, separate from the Flatpak
 # desktop app; not in Fedora repos. Release asset name embeds the version, so
 # the latest/download static-filename trick (used above) doesn't apply here —
-# resolve the tag first, as with lazygit.
+# resolve the tag first.
 RUN WHIS_VERSION=$(curl -sL "https://api.github.com/repos/frankdierolf/whis/releases/latest" | \
       jq -r '.tag_name') && \
     curl -fsSL "https://github.com/frankdierolf/whis/releases/download/${WHIS_VERSION}/whis-${WHIS_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
@@ -105,7 +106,7 @@ RUN WHIS_VERSION=$(curl -sL "https://api.github.com/repos/frankdierolf/whis/rele
 
 # trufflehog: secret scanner for git repos, filesystems, and live sources
 # (https://github.com/trufflesecurity/trufflehog); not in Fedora repos.
-# Asset name embeds the version without the leading "v", as with lazygit.
+# Asset name embeds the version without the leading "v".
 RUN TRUFFLEHOG_VERSION=$(curl -sL "https://api.github.com/repos/trufflesecurity/trufflehog/releases/latest" | \
       jq -r '.tag_name') && \
     curl -fsSL "https://github.com/trufflesecurity/trufflehog/releases/download/${TRUFFLEHOG_VERSION}/trufflehog_${TRUFFLEHOG_VERSION#v}_linux_amd64.tar.gz" \
@@ -324,10 +325,10 @@ RUN rpm-ostree install \
     google-noto-emoji-fonts \
     && ostree container commit
 
+# Pin the release asset so builds do not depend on GitHub's releases API.
+ARG INTER_VERSION=4.1
 RUN mkdir -p /usr/share/fonts/inter && \
-    INTER_URL=$(curl -sL "https://api.github.com/repos/rsms/inter/releases/latest" | \
-      jq -r '.assets[] | select(.name | endswith(".zip")) | .browser_download_url') && \
-    curl -fsSL "$INTER_URL" -o /tmp/inter.zip && \
+    curl -fsSL "https://github.com/rsms/inter/releases/download/v${INTER_VERSION}/Inter-${INTER_VERSION}.zip" -o /tmp/inter.zip && \
     unzip -q /tmp/inter.zip -d /tmp/inter-extracted && \
     find /tmp/inter-extracted -name "*.otf" -exec cp {} /usr/share/fonts/inter/ \; && \
     rm -rf /tmp/inter.zip /tmp/inter-extracted && \

@@ -5,10 +5,10 @@ RUN rpm-ostree install \
     google-noto-emoji-fonts \
     && ostree container commit
 
+# Pin the release asset so builds do not depend on GitHub's releases API.
+ARG INTER_VERSION=4.1
 RUN mkdir -p /usr/share/fonts/inter && \
-    INTER_URL=$(curl -sL "https://api.github.com/repos/rsms/inter/releases/latest" | \
-      jq -r '.assets[] | select(.name | endswith(".zip")) | .browser_download_url') && \
-    curl -fsSL "$INTER_URL" -o /tmp/inter.zip && \
+    curl -fsSL "https://github.com/rsms/inter/releases/download/v${INTER_VERSION}/Inter-${INTER_VERSION}.zip" -o /tmp/inter.zip && \
     unzip -q /tmp/inter.zip -d /tmp/inter-extracted && \
     find /tmp/inter-extracted -name "*.otf" -exec cp {} /usr/share/fonts/inter/ \; && \
     rm -rf /tmp/inter.zip /tmp/inter-extracted && \
