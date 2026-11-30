@@ -56,6 +56,20 @@ Describe 'SDKMAN'
   End
 End
 
+Describe 'Node toolchain'
+  It 'provides Node 24 and Corepack-managed pnpm shims'
+    When run sh -c 'node --version | grep -E "^v24\\." && corepack --version && test -L /usr/bin/pnpm && test -L /usr/bin/pnpx'
+    The status should be success
+    The output should include 'v24.'
+  End
+
+  It 'provides Docker and the Compose plugin'
+    When run sh -c 'docker --version && docker compose version'
+    The status should be success
+    The output should include 'Docker Compose'
+  End
+End
+
 Describe 'Node version managers'
   It 'loads upstream nvm with a user-owned version directory'
     # shellcheck disable=SC2016

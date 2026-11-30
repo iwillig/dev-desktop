@@ -11,6 +11,9 @@ image recipe; the original laptop image remains separate.
 - **RAM:** 64 GiB DDR4 (approximately 62.7 GiB usable by Linux); module speed and configuration not yet verified
 - **GPU:** AMD Radeon RX 580, 8 GiB VRAM
 
+See [HARDWARE.md](HARDWARE.md) for the detailed hardware inventory,
+including storage, networking and connected peripherals.
+
 At the time of measurement, GPU VRAM usage was approximately 1.67 GiB,
 leaving 6.33 GiB free. This is a snapshot of the running desktop, not a
 fixed idle baseline; usage varies with running applications. The `/var/home`
@@ -39,8 +42,11 @@ than the original image because llama.cpp is built from source.
 
 ## Node.js versions
 
-The image includes Fedora Node.js, npm, pnpm, Yarn, TypeScript and its
-language server. Fish provides the native `nvm.fish` version manager:
+The image includes Fedora Node.js 24, npm, Yarn, TypeScript and its
+language server. Corepack provides `pnpm` and `pnpx` and selects the version
+specified by each project's `packageManager` field, downloading it into the
+user's cache on first use. Fish also provides the native `nvm.fish` version
+manager:
 
 ```fish
 nvm install lts
@@ -54,6 +60,18 @@ versions under `~/.local/share/nvm` (or `$XDG_DATA_HOME/nvm`), while upstream
 nvm uses `~/.nvm`; versions and defaults are not shared. Global npm packages
 are specific to each installed Node version; the image-provided tools remain
 available on PATH where not shadowed.
+
+### oneproject/common
+
+The Debian/Ubuntu `scripts/bootstrap-linux.sh` is not suitable for this Fedora
+Atomic image. The Bluefin base supplies Docker and Compose; verify that the
+existing daemon is accessible with `docker info`. Access to a rootful Docker
+daemon is effectively root access. In the common checkout, `node --version`
+should report 24.x and `pnpm --version` should report the version in its
+`packageManager` field (currently 10.34.5). A Node version selected with nvm
+can override the system Node. The Docker development stack also needs the
+project's environment files and a `TIPTAP_PRO_TOKEN`; follow its setup
+instructions. The stack uses a privileged Docker-in-Docker service.
 
 ## llama.cpp (RX 580)
 
@@ -97,6 +115,12 @@ not reboot or switch the host before checking the published build.
 
 ```sh
 llama serve -hf unsloth/Qwen3.5-2B-GGUF:Q8_0
+```
+
+### Qwen3.5-4b
+
+```sh
+llama serve -hf unsloth/Qwen3.5-4B-GGUF:Q6_K
 ```
 
 ### Qwen3.5-35b-a3b

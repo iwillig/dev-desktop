@@ -4,9 +4,18 @@ RUN rpm-ostree install \
     guile30-devel \
     && ostree container commit
 
-# yarnpkg is Fedora's package name for Yarn (plain "yarn" is a pre-existing cmdtest package)
-RUN dnf5 install -y nodejs pnpm yarnpkg && \
+# Select Fedora's Node 24 unversioned binaries (the base image supplies Node
+# 22). yarnpkg is Fedora's Yarn package; Corepack manages pnpm separately.
+RUN dnf5 install -y --allowerasing nodejs24 nodejs24-bin nodejs24-npm nodejs24-npm-bin yarnpkg && \
     dnf5 clean all && \
+    ostree container commit
+
+# Keep Corepack isolated from RPM-owned Yarn files. Only its pnpm/pnpx shims
+# are placed on PATH; Corepack downloads project-pinned versions per user.
+ARG COREPACK_VERSION=0.36.0
+RUN npm install -g --prefix /usr/lib/corepack --ignore-scripts "corepack@${COREPACK_VERSION}" && \
+    ln -s /usr/lib/corepack/bin/corepack /usr/bin/corepack && \
+    corepack enable --install-directory /usr/bin pnpm && \
     ostree container commit
 
 # nvm for POSIX-compatible shells, plus the independent native fish version
