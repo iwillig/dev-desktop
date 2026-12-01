@@ -40,6 +40,24 @@ fragments. A push to `main` runs CI, tests the resulting image, then
 publishes `ghcr.io/iwillig/dev-desktop:latest`. CI may take longer
 than the original image because llama.cpp is built from source.
 
+## Tailscale
+
+Bluefin already includes the Tailscale client and daemon, with `tailscaled`
+enabled at boot; no separate installer or package is needed. To join a tailnet,
+run the following on the deployed host and follow the authentication URL:
+
+```sh
+sudo tailscale up
+tailscale status
+tailscale ip
+```
+
+The daemon stores its identity on the host, not in this image. Joining a
+tailnet does not itself enable SSH, Tailscale SSH, subnet routing, or exit-node
+advertising. Configure any of those separately after reviewing tailnet access
+controls; see the [Tailscale Linux guide](https://tailscale.com/docs/install/linux).
+Tailscale sends connectivity logs by default, as described in that guide.
+
 ## Herdr Core
 
 The image includes the native `herdr-core` runtime, `hc` CLI and Herdr desktop
