@@ -112,6 +112,16 @@ RUN TRUFFLEHOG_VERSION=$(curl -sL "https://api.github.com/repos/trufflesecurity/
     curl -fsSL "https://github.com/trufflesecurity/trufflehog/releases/download/${TRUFFLEHOG_VERSION}/trufflehog_${TRUFFLEHOG_VERSION#v}_linux_amd64.tar.gz" \
     | tar -xz -C /usr/bin trufflehog && \
     ostree container commit
+# ngrok: pinned official Linux amd64 archive; update asset ID, version and checksum together.
+ARG NGROK_VERSION=3.39.13
+ARG NGROK_ASSET_ID=h2cqbjsNLj7
+ARG NGROK_SHA256=233e0647849913e6404150c1e9c5e4f31c1368aefee330958d038d7afecb8f2e
+RUN curl -fsSL "https://bin.ngrok.com/a/${NGROK_ASSET_ID}/ngrok-v3-${NGROK_VERSION}-linux-amd64.tar.gz" -o /tmp/ngrok.tar.gz && \
+    echo "${NGROK_SHA256}  /tmp/ngrok.tar.gz" | sha256sum -c - && \
+    tar -xzf /tmp/ngrok.tar.gz -C /usr/bin ngrok && \
+    chmod 0755 /usr/bin/ngrok && \
+    rm /tmp/ngrok.tar.gz && \
+    ostree container commit
 # Herdr Core: pinned static Linux release; upgrade the version and checksum together.
 ARG HERDR_CORE_VERSION=0.1.22
 ARG HERDR_CORE_SHA256=3054ec3992ce80c5715d721caa9dcefa6056721d15dc113f4750afce763ba5df

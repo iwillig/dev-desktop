@@ -58,6 +58,19 @@ advertising. Configure any of those separately after reviewing tailnet access
 controls; see the [Tailscale Linux guide](https://tailscale.com/docs/install/linux).
 Tailscale sends connectivity logs by default, as described in that guide.
 
+## ngrok
+
+The image includes the ngrok agent in `/usr/bin/ngrok`, pinned by release asset
+and SHA-256 in `Containerfile.d/032-ngrok.containerfile`. To upgrade it, update
+its version, asset ID and checksum from the [release archive](https://ngrok.com/download/archive/ngrok/ngrok-v3/stable/ngrok_archive),
+then rebuild the image. Do not use the agent's self-updater on the immutable OS.
+
+After deploying, add your [authtoken](https://dashboard.ngrok.com/get-started/your-authtoken)
+locally with `ngrok config add-authtoken YOUR_AUTHTOKEN`; never commit the token.
+Run `ngrok http 8080` (substitute your app's port) to create a public endpoint;
+stop it with Ctrl+C. No tunnel starts automatically. Only expose services you
+intend to make public and configure access controls as appropriate.
+
 ## Herdr Core
 
 The image includes the native `herdr-core` runtime, `hc` CLI and Herdr desktop
