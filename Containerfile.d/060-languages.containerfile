@@ -40,6 +40,11 @@ RUN npm install -g --prefix /usr --ignore-scripts \
     typescript-language-server && \
     ostree container commit
 
+# Logseq CLI for DB graphs, installed after the Node runtime it depends on.
+ARG LOGSEQ_CLI_VERSION=0.4.3
+RUN npm install -g --prefix /usr "@logseq/cli@${LOGSEQ_CLI_VERSION}" && \
+    ostree container commit
+
 # Claude Code CLI
 RUN npm install -g --prefix /usr @anthropic-ai/claude-code && \
     ostree container commit

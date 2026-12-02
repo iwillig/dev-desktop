@@ -71,6 +71,23 @@ advertising. Configure any of those separately after reviewing tailnet access
 controls; see the [Tailscale Linux guide](https://tailscale.com/docs/install/linux).
 Tailscale sends connectivity logs by default, as described in that guide.
 
+## Logseq
+
+The image includes the upstream DB-version desktop nightly, extracted from its
+AppImage (not Flatpak), and the official npm `@logseq/cli`. Launch **Logseq
+(DB nightly)** from the app menu; use `logseq --help` for the CLI. The CLI's
+npm release supports DB graphs, not the Markdown/Org graphs used by the older
+Flathub desktop. Its published instructions describe enabling the desktop's
+HTTP API server and using an API token for in-app graph commands.
+
+The DB desktop is beta: upstream warns of possible data loss. Use a test graph
+and keep backups. This particular nightly and npm CLI version have not been
+verified together against a real graph; back up data before trying them. The
+nightly release is mutable and its asset may disappear: update the asset ID and
+SHA-256 in `Containerfile.d/036-logseq.containerfile` together when upgrading,
+and the CLI version in `Containerfile.d/060-languages.containerfile`. Rebuild
+and deploy the image for updates; these image-owned files cannot self-update.
+
 ## ngrok
 
 The image includes the ngrok agent in `/usr/bin/ngrok`, pinned by release asset
