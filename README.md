@@ -176,6 +176,32 @@ Only grant SSH access to trusted clients and review
 [upstream security guidance](https://github.com/herdrdev/herdr-core/blob/master/docs/security.md)
 before connecting machines. Terminal history can contain secrets.
 
+## Moshi and Herdr Core
+
+The image includes `moshi-hook` and its `moshi` alias, pinned in
+`Containerfile.d/036-moshi-hook.containerfile`. Update the version and SHA-256
+and rebuild the image rather than using `moshi-hook update` on image-owned
+binaries. The image does not start the daemon, pair devices, install agent hooks,
+or change SSH or firewall settings.
+
+After deploying, start the per-user daemon and pair Moshi on your phone using
+[the Moshi setup guide](https://getmoshi.app/docs/install):
+
+```sh
+moshi-hook service install
+moshi-hook host setup
+moshi-hook doctor
+moshi-hook mux ls --json
+```
+
+`host setup` can configure SSH access; review its prompts before accepting.
+Keep pairing tokens private. For access away from home, connect the phone and
+host to the same Tailscale network and use the host's Tailscale address. The
+host still needs SSH access and appropriate firewall rules. Install agent hooks
+with `moshi-hook install` only if wanted; it modifies agent configuration.
+The daemon and a running Herdr Core are required for Moshi to list Core spaces;
+see [Herdr Core in Moshi](https://getmoshi.app/docs/herdr-core).
+
 ## Zoom
 
 The image includes Zoom's native Linux RPM, pinned by version and SHA-256 in
