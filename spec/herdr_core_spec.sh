@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 Describe 'Herdr Core'
   It 'provides the pinned Herdr TUI'
-    When run command /usr/bin/herdr --version
+    When run command herdr --version
     The status should be success
     The output should equal 'herdr 0.9.5'
   End
