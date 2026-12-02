@@ -84,6 +84,48 @@ Run `ngrok http 8080` (substitute your app's port) to create a public endpoint;
 stop it with Ctrl+C. No tunnel starts automatically. Only expose services you
 intend to make public and configure access controls as appropriate.
 
+## AWS Emulator
+
+The image includes AWS CLI v2 and AWS Emulator, pinned in
+`Containerfile.d/033-aws-emulator.containerfile`. The emulator is an on-demand
+local process; no service starts automatically. After deploying the image,
+start it in one terminal:
+
+```sh
+aws-emulator --telemetry off
+```
+
+In another terminal, run commands through `aws-emulator-run`, which scopes the
+local endpoint, generated credentials and certificate to that command:
+
+```sh
+aws-emulator-run aws s3api create-bucket --bucket my-local-bucket
+aws-emulator-run aws s3api list-buckets
+aws-emulator-run npm test
+```
+
+The helper supports Bash, fish and other shells because it runs as a separate
+program. It defaults to port 9297; for `aws-emulator -p 9300`, prefix commands
+with `AWS_EMULATOR_PORT=9300` in Bash, or use `env AWS_EMULATOR_PORT=9300`
+in fish. It clears common inherited AWS credentials and service endpoint
+variables, sets the emulator CA for the AWS CLI and Node.js, and does not
+modify your shell or AWS configuration. Other SDKs may require additional
+[certificate or hostname configuration](https://docs.aws.amazon.com/emulator/latest/userguide/point-sdk-to-emulator.html).
+Application-specific endpoints or explicit credentials can override these
+settings: verify the application actually targets the emulator and avoid real
+credentials in test jobs. For tests in containers, `127.0.0.1` refers to the
+container, not the host; networking and certificate access need separate setup.
+
+The emulator listens on localhost and creates per-run credentials and a CA in
+`~/.aws/emulator/<port>/`. Stop it with Ctrl+C; all emulated resources are
+in memory and disappear. Recreate fixtures on each run. AWS says IAM policy
+behavior and service fidelity are limited, so also test important behavior
+against AWS. Telemetry is enabled by default upstream; the command above opts
+out. See [AWS Emulator documentation](https://docs.aws.amazon.com/emulator/latest/userguide/getting-started.html).
+The RPM adds roughly 1.2 GiB uncompressed. For upgrades, verify the new AWS
+signature and update the pinned version and SHA-256 together; AWS publishes
+security fixes only for the latest release.
+
 ## Herdr Core
 
 The image includes the native `herdr-core` runtime, `hc` CLI and Herdr desktop
