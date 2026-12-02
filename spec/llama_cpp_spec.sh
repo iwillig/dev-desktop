@@ -37,7 +37,7 @@ Describe 'llama.cpp — local LLM inference'
       The output should be present
     End
 
-    It 'initializes the CPU backend when listing devices'
+    It 'lists available accelerator devices without crashing'
       When run command sh -c 'llama-cli --list-devices 2>&1'
       The status should be success
       The output should be present
