@@ -165,8 +165,9 @@ instructions. The stack uses a privileged Docker-in-Docker service.
 `125-llama-cpp.containerfile` builds pinned llama.cpp with
 `GGML_VULKAN=ON` using Fedora's Vulkan SDK (`vulkan-headers`,
 `vulkan-loader-devel`, `spirv-headers-devel`, `glslc`). The build
-retains CPU support. The Vulkan runtime uses Mesa RADV, included in
-Bluefin. GPU availability can only be verified on a machine with a
+retains CPU support and targets the Ryzen 3900X's AVX2 instruction set rather
+than automatically targeting the build host; AVX-512 is disabled. The Vulkan
+runtime uses Mesa RADV, included in Bluefin. GPU availability can only be verified on a machine with a
 GPU; CI checks the Vulkan backend library and build dependencies but
 cannot exercise RX 580 inference.
 
