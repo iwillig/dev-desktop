@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# On-demand host health snapshot; no background service or elevated privileges.
+set -u
+
+if [[ ${1:-} != --once ]]; then
+    if [[ $# -ne 0 ]]; then
+        echo "Usage: desktop-health [--once]" >&2
+        exit 2
+    fi
+    exec watch -n 2 -- "$0" --once
+fi
+
+sensor_output=''
+if command -v sensors >/dev/null 2>&1; then
+    sensor_output=$(LC_ALL=C sensors 2>/dev/null) || true
+fi
+
+printf 'DESKTOP HEALTH — %s\n' "$(date '+%F %T %Z')"
+printf 'Refresh: 2 seconds (Ctrl+C to exit)\n\n'
+printf '%s\n' '--- Temperature status (this desktop; not per-core) ---'
+printf '%s\n' "$sensor_output" | awk '
+    function report(name, temp, warm, hot, status) {
+        status = temp >= hot ? "HIGH" : (temp >= warm ? "WARM" : "OK")
+        printf "%s: %s (%.1f C; warm >= %.0f, high >= %.0f)\n", name, status, temp, warm, hot
+    }
+    /^k10temp-/ { chip="cpu"; next }
+    /^amdgpu-/ { chip="gpu"; next }
+    /^nvme-/ { chip="ssd"; next }
+    /^[^[:space:]]+-[^[:space:]]*$/ { chip=""; next }
+    chip == "cpu" && /^Tctl:/ && $2 ~ /^\+[0-9]/ { cpu=$2+0; have_cpu=1 }
+    chip == "gpu" && /^edge:/ && $2 ~ /^\+[0-9]/ { gpu=$2+0; have_gpu=1 }
+    chip == "ssd" && /^Composite:/ && $2 ~ /^\+[0-9]/ { ssd=$2+0; have_ssd=1 }
+    END {
+        if (have_cpu) report("CPU Tctl", cpu, 85, 90); else print "CPU: unavailable"
+        if (have_gpu) report("GPU edge", gpu, 85, 94); else print "GPU: unavailable"
+        if (have_ssd) report("SSD composite", ssd, 70, 85); else print "SSD: unavailable"
+        print "These are conservative dashboard thresholds, not failure predictions."
+    }'
+printf '\n%s\n' '--- Uptime and load ---'
+uptime || true
+printf '\n%s\n' '--- CPU (snapshot) ---'
+LC_ALL=C top -bn1 | grep -m1 'Cpu(s)' || echo 'CPU utilization unavailable'
+printf '\n%s\n' '--- Memory ---'
+free -h || true
+printf '\n%s\n' '--- Filesystems ---'
+df -h / /var/home 2>/dev/null || df -h / || true
+printf '\n%s\n' '--- Hardware sensors (CPU, GPU, SSD, fans where available) ---'
+if [[ -n $sensor_output ]]; then
+    printf '%s\n' "$sensor_output"
+else
+    echo 'Hardware sensors unavailable.'
+fi
+printf '\n%s\n' 'Power shown above is component power, not total wall power.'
+printf '%s\n' 'Temperatures are snapshots; missing readings are not proof of health.'

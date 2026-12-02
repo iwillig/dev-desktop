@@ -76,7 +76,7 @@ test-fast:
 
 # Lint shell scripts with ShellCheck
 lint:
-    shellcheck config/files/etc/profile.d/*.sh spec/*.sh
+    shellcheck config/files/etc/profile.d/*.sh config/files/usr/bin/* spec/*.sh
 
 # Pull latest upstream to check for updates
 check-upstream:

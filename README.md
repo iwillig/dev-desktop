@@ -40,6 +40,19 @@ fragments. A push to `main` runs CI, tests the resulting image, then
 publishes `ghcr.io/iwillig/dev-desktop:latest`. CI may take longer
 than the original image because llama.cpp is built from source.
 
+## Desktop health dashboard
+
+Run `desktop-health` to watch CPU load, memory, filesystem usage, and available
+CPU, GPU, SSD and fan sensors; it refreshes every two seconds. Press Ctrl+C to
+exit, or run `desktop-health --once` for one snapshot. Sensor availability
+varies by hardware and permissions. The dashboard marks CPU Tctl at 85/90°C,
+GPU edge at 85/94°C, and SSD composite at 70/85°C as warm/high, respectively.
+These conservative display thresholds are not failure predictions; missing
+sensors are reported as unavailable. CPU chiplet temperatures are not per-core
+readings, and component power readings do not measure total wall consumption.
+For a whole-tower electricity measurement use a plug-in power meter. This is an
+on-demand display with visual warnings, not a background monitor or notification service.
+
 ## Tailscale
 
 Bluefin already includes the Tailscale client and daemon, with `tailscaled`
