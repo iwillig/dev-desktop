@@ -143,7 +143,16 @@ The RPM adds roughly 1.2 GiB uncompressed. For upgrades, verify the new AWS
 signature and update the pinned version and SHA-256 together; AWS publishes
 security fixes only for the latest release.
 
-## Herdr Core
+## Herdr
+
+The image also includes the original Herdr TUI, launched with `herdr`. It uses
+a separate server from Herdr Core, so its terminals and agents do not appear in
+the desktop app. Its version and checksum are pinned in
+`Containerfile.d/035-herdr-core.containerfile`. If you previously installed it
+in `~/.local/bin`, that copy may take precedence over the image binary; use
+`type -a herdr` to check.
+
+### Herdr Core
 
 The image includes the native `herdr-core` runtime, `hc` CLI and Herdr desktop
 app, pinned in `Containerfile.d/035-herdr-core.containerfile`. Launch Herdr
