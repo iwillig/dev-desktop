@@ -36,6 +36,12 @@ Describe 'llama.cpp — local LLM inference'
       The status should be success
       The output should be present
     End
+
+    It 'initializes the CPU backend when listing devices'
+      When run command sh -c 'llama-cli --list-devices 2>&1'
+      The status should be success
+      The output should be present
+    End
   End
 
   Describe 'llama-server'
