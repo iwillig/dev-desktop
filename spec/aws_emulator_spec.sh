@@ -18,6 +18,30 @@ Describe 'AWS Emulator'
     The output should include 'aws-cli/2.'
   End
 
+  verify_user_service() (
+    runtime=$(mktemp -d)
+    trap 'rm -rf "$runtime"' EXIT
+    XDG_RUNTIME_DIR="$runtime" systemd-analyze --user verify /usr/lib/systemd/user/aws-emulator.service
+  )
+
+  It 'provides a valid user service'
+    When call verify_user_service
+    The status should be success
+    The stderr should equal ''
+  End
+
+  It 'disables telemetry in the user service'
+    When run command grep -Fx 'ExecStart=/usr/bin/aws-emulator --telemetry off' /usr/lib/systemd/user/aws-emulator.service
+    The status should be success
+    The output should equal 'ExecStart=/usr/bin/aws-emulator --telemetry off'
+  End
+
+  It 'restarts the user service after failures'
+    When run command grep -Fx 'Restart=on-failure' /usr/lib/systemd/user/aws-emulator.service
+    The status should be success
+    The output should equal 'Restart=on-failure'
+  End
+
   smoke_test() (
     set -eu
     export HOME

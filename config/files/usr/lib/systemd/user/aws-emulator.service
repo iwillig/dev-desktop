@@ -1,0 +1,12 @@
+[Unit]
+Description=AWS Emulator for local development
+Documentation=https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/aws-emulator --telemetry off
+Restart=on-failure
+RestartSec=2s
+
+[Install]
+WantedBy=default.target

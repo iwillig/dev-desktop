@@ -105,14 +105,24 @@ intend to make public and configure access controls as appropriate.
 
 The image includes AWS CLI v2 and AWS Emulator, pinned in
 `Containerfile.d/033-aws-emulator.containerfile`. The emulator is an on-demand
-local process; no service starts automatically. After deploying the image,
-start it in one terminal:
+local process. To run it automatically at boot as your user, after deploying the
+image run:
 
 ```sh
-aws-emulator --telemetry off
+systemctl --user enable --now aws-emulator.service
+sudo loginctl enable-linger "$USER"
+systemctl --user status aws-emulator.service
 ```
 
-In another terminal, run commands through `aws-emulator-run`, which scopes the
+The service starts with telemetry disabled, listens on localhost, and restarts
+after a failure. Lingering lets your user service start before login and remain
+running after logout. Only enable it for one user per machine: each instance
+uses port 9297. To stop it or opt out, use `systemctl --user stop
+aws-emulator.service` or `systemctl --user disable --now aws-emulator.service`.
+Alternatively, leave the service disabled and start `aws-emulator --telemetry
+off` manually.
+
+Run commands through `aws-emulator-run`, which scopes the
 local endpoint, generated credentials and certificate to that command:
 
 ```sh
@@ -134,8 +144,8 @@ credentials in test jobs. For tests in containers, `127.0.0.1` refers to the
 container, not the host; networking and certificate access need separate setup.
 
 The emulator listens on localhost and creates per-run credentials and a CA in
-`~/.aws/emulator/<port>/`. Stop it with Ctrl+C; all emulated resources are
-in memory and disappear. Recreate fixtures on each run. AWS says IAM policy
+`~/.aws/emulator/<port>/`. All emulated resources are in memory and disappear whenever the emulator stops
+or restarts, including after a crash or reboot. Recreate fixtures on each run. AWS says IAM policy
 behavior and service fidelity are limited, so also test important behavior
 against AWS. Telemetry is enabled by default upstream; the command above opts
 out. See [AWS Emulator documentation](https://docs.aws.amazon.com/emulator/latest/userguide/getting-started.html).
