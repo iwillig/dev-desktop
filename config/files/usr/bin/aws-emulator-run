@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Run one command with the local emulator's credentials and endpoint.
+set -euo pipefail
+port=${AWS_EMULATOR_PORT:-9297}
+if [[ ! $port =~ ^[0-9]+$ ]] || (( 10#$port < 1 || 10#$port > 65535 )); then
+    echo 'AWS_EMULATOR_PORT must be a port number between 1 and 65535' >&2
+    exit 2
+fi
+if (( $# == 0 )); then
+    echo 'Usage: aws-emulator-run COMMAND [ARG...]' >&2
+    exit 2
+fi
+dir="$HOME/.aws/emulator/$port"
+for file in config emulator_credentials ca.pem; do
+    if [[ ! -r "$dir/$file" ]]; then
+        echo "Cannot read $dir/$file; start aws-emulator on port $port first." >&2
+        exit 1
+    fi
+done
+# Environment credentials and service-specific endpoints override shared config.
+while IFS= read -r name; do unset "$name"; done < <(compgen -A variable AWS_ENDPOINT_URL_ || true)
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_PROFILE AWS_DEFAULT_PROFILE
+unset AWS_IGNORE_CONFIGURED_ENDPOINT_URLS
+unset AWS_WEB_IDENTITY_TOKEN_FILE AWS_ROLE_ARN AWS_ROLE_SESSION_NAME
+unset AWS_CONTAINER_CREDENTIALS_RELATIVE_URI AWS_CONTAINER_CREDENTIALS_FULL_URI
+export AWS_ENDPOINT_URL="https://127.0.0.1:$port"
+export AWS_SHARED_CREDENTIALS_FILE="$dir/emulator_credentials"
+export AWS_CONFIG_FILE="$dir/config"
+export AWS_CA_BUNDLE="$dir/ca.pem"
+export NODE_EXTRA_CA_CERTS="$dir/ca.pem"
+export AWS_EC2_METADATA_DISABLED=true AWS_DISABLE_HOST_PREFIX_INJECTION=true
+export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
+exec "$@"
